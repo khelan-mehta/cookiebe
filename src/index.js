@@ -14,27 +14,11 @@ const server = http.createServer(app);
 
 /* ===========================
    CORS CONFIGURATION
+   (ALLOW ALL ORIGINS)
 =========================== */
 
-// Allow all local dev frontends + production
-const allowedOrigins = [
-  'http://localhost:8081',   // Expo / RN Web
-  'http://localhost:19006',  // Old Expo
-  'http://localhost:3000',   // Web app
-  config.frontendUrl,        // Production frontend
-].filter(Boolean); // remove undefined
-
 const corsOptions = {
-  origin: function (origin, callback) {
-    // Allow requests with no origin (mobile apps, Postman)
-    if (!origin) return callback(null, true);
-
-    if (allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-
-    return callback(new Error(`CORS blocked for origin: ${origin}`));
-  },
+  origin: true, // allow all origins dynamically
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
@@ -45,7 +29,7 @@ const corsOptions = {
 =========================== */
 
 app.use(cors(corsOptions));
-app.options('*', cors(corsOptions)); // handle preflight
+app.options('*', cors(corsOptions));
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
@@ -64,7 +48,7 @@ if (config.nodeEnv === 'development') {
 
 const io = new Server(server, {
   cors: {
-    origin: allowedOrigins,
+    origin: true, // allow all origins
     credentials: true,
     methods: ['GET', 'POST'],
   },
